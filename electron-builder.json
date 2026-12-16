@@ -1,0 +1,33 @@
+{
+  "appId": "com.sarathiguard.app",
+  "productName": "SarathiGuard",
+  "files": [
+    "main.js",
+    "preload.js",
+    "index.html",
+    "style.css",
+    "script.js",
+    "banner.png",
+    "assets/**/*"
+  ],
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "win": {
+    "target": [
+      "portable",
+      "nsis"
+    ],
+    "icon": "build/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "installerIcon": "build/icon.ico",
+    "uninstallerIcon": "build/icon.ico"
+  },
+  "compression": "maximum"
+}

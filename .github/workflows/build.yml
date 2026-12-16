@@ -1,0 +1,2 @@
+- name: Build Windows applications
+  run: npm run build

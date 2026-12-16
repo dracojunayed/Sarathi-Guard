@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Smart Traffic</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="brand-wrapper" id="brandLogo">
+      <div class="brand-icon">
+        <i class="fa-solid fa-car"></i>
+      </div>
+      <div class="brand-text">Smart <span>Traffic</span></div>
+      <div class="brand-tagline">Monitor • Manage • Make Roads Safer</div>
+    </div>
+
+    <div class="search-container">
+      <div class="search-pill">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Search..." autocomplete="off" />
+        <button type="button" class="filter-toggle-btn" id="filterToggleBtn" title="Filter & Sort">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+
+      <div class="filter-popover" id="filterPopover">
+        <div class="popover-row">
+          <label>Filter By Field</label>
+          <select id="searchFilterCriteria">
+            <option value="vehicle" selected>Vehicle No.</option>
+            <option value="license">License</option>
+          </select>
+        </div>
+        <div class="popover-row">
+          <label>Sort / Search In</label>
+          <select id="sortOrderCriteria">
+            <option value="none" selected>None (Drivers DB)</option>
+            <option value="violations">Violations</option>
+            <option value="accidents">Accidents</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+    </div>
+
+    <nav class="nav-ribbon" id="navRibbon">
+      <button class="ribbon-tab tab-home active" data-tab="home">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </button>
+      <button class="ribbon-tab tab-violations" data-tab="violations">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Violations</span>
+      </button>
+      <button class="ribbon-tab tab-violation" data-tab="violation-type">
+        <i class="fa-solid fa-file-lines"></i>
+        <span>Violation Type</span>
+      </button>
+      <button class="ribbon-tab tab-accidents" data-tab="accidents">
+        <i class="fa-solid fa-car-burst"></i>
+        <span>Accidents</span>
+      </button>
+      <button class="ribbon-tab tab-reports" data-tab="reports">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Reports</span>
+      </button>
+      <button class="ribbon-tab tab-settings" data-tab="settings">
+        <i class="fa-solid fa-gear"></i>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <section id="view-home" class="tab-view active">
+      <div class="hero-banner">
+        <img 
+          src="banner.png" 
+          alt="Smart Traffic Banner" 
+          class="banner-image" 
+          decoding="async"
+          onerror="this.style.display='none'; document.getElementById('bannerFallback').style.display='flex';"
+        />
+        <div id="bannerFallback" class="banner-fallback">
+          <div>
+            <p class="hero-subtitle">Welcome to</p>
+            <h1 class="hero-title">Smart Traffic</h1>
+            <p class="hero-tagline">Monitor &bull; Manage &bull; Make Roads Safer</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tables-grid">
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fa-solid fa-triangle-exclamation table-icon"></i>
+              <h2>Recent Violations</h2>
+              <span class="count-badge" id="violationsCount">0</span>
+            </div>
+            <a href="#" class="view-all-link" id="viewAllViolationsBtn">View All &rarr;</a>
+          </div>
+
+          <div class="table-responsive">
+            <table id="violationsTable">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">ID</th>
+                  <th>Vehicle No.</th>
+                  <th>Driver / License</th>
+                  <th>Violation Type</th>
+                  <th>Fine (₹)</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="violationsBody">
+                <tr class="empty-row">
+                  <td colspan="6">Loading recent violations...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fa-solid fa-car-burst table-icon"></i>
+              <h2>Recent Accidents</h2>
+              <span class="count-badge" id="accidentsCount">0</span>
+            </div>
+            <a href="#" class="view-all-link" id="viewAllAccidentsBtn">View All &rarr;</a>
+          </div>
+
+          <div class="table-responsive">
+            <table id="accidentsTable">
+              <thead>
+                <tr>
+                  <th style="width: 70px;">ID</th>
+                  <th>Vehicle No.</th>
+                  <th>Type</th>
+                  <th>Severity</th>
+                  <th>Location</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="accidentsBody">
+                <tr class="empty-row">
+                  <td colspan="6">Loading recent accidents...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-violations" class="tab-view">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">
+            <i class="fa-solid fa-list-check table-icon"></i>
+            <h2>All Registered Violations</h2>
+            <span class="count-badge" id="allViolationsCount">0</span>
+          </div>
+          <button type="button" class="btn-primary" id="openViolFromListBtn">
+            <i class="fa-solid fa-plus"></i> Add Violation
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table id="allViolationsTable">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Vehicle No.</th>
+                <th>Driver Name</th>
+                <th>License No.</th>
+                <th>Violation Type</th>
+                <th>Fine (₹)</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th style="text-align: center;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="allViolationsBody">
+              <tr class="empty-row">
+                <td colspan="9">Loading registered violations...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-violation-type" class="tab-view">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">
+            <i class="fa-solid fa-file-invoice table-icon"></i>
+            <h2>Violation Rules &amp; Penalties</h2>
+            <span class="count-badge" id="violationTypesCount">0</span>
+          </div>
+          <button type="button" class="btn-primary" id="openAddVioTypeModalBtn">
+            <i class="fa-solid fa-plus"></i> Add Violation Type
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table id="violationTypesTable">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Violation Name</th>
+                <th>Description</th>
+                <th>Standard Fine (₹)</th>
+                <th>Penalty Points</th>
+              </tr>
+            </thead>
+            <tbody id="violationTypesBody">
+              <tr class="empty-row">
+                <td colspan="5">Loading violation rules...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-accidents" class="tab-view">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">
+            <i class="fa-solid fa-car-burst table-icon"></i>
+            <h2>All Registered Accidents</h2>
+            <span class="count-badge" id="allAccidentsCount">0</span>
+          </div>
+          <button type="button" class="btn-primary" id="openAccFromListBtn">
+            <i class="fa-solid fa-plus"></i> Add Accident
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table id="allAccidentsTable">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Vehicle No.</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>Location</th>
+                <th>Date</th>
+                <th style="text-align: center; width: 110px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="allAccidentsBody">
+              <tr class="empty-row">
+                <td colspan="7">Loading registered accidents...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reports" class="tab-view">
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">
+            <i class="fa-solid fa-newspaper table-icon"></i>
+            <h2>Reports Feeds</h2>
+            <span class="count-badge" id="reportsCount">0</span>
+          </div>
+          <button type="button" class="btn-primary" id="openReportModalBtn">
+            <i class="fa-solid fa-plus"></i> Add Report
+          </button>
+        </div>
+
+        <div id="reportsFeedContainer" class="reports-feed-container">
+          <p style="text-align:center; padding: 25px; color:#64748b;">Loading reports feed...</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="tab-view">
+      <div class="settings-container">
+        <div class="settings-action-card">
+          <div class="settings-action-info">
+            <span class="settings-icon"><i class="fa-solid fa-user-plus"></i></span>
+            <div>
+              <h3>ADD NEW Details</h3>
+              <p>Register new driver, license, and multiple vehicle details</p>
+            </div>
+          </div>
+          <button id="openDriverModalBtn" class="settings-btn add-btn">
+            <i class="fa-solid fa-plus"></i> ADD
+          </button>
+        </div>
+
+        <div class="settings-action-card">
+          <div class="settings-action-info">
+            <span class="settings-icon"><i class="fa-solid fa-database"></i></span>
+            <div>
+              <h3>SHOW Database</h3>
+              <p>View all stored driver and vehicle registration records</p>
+            </div>
+          </div>
+          <button id="showDatabaseBtn" class="settings-btn show-btn">
+            <i class="fa-solid fa-eye"></i> SHOW
+          </button>
+        </div>
+
+        <div class="settings-db-card" id="settingsDbCard">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fa-solid fa-table-list table-icon"></i>
+              <h2>MySQL Database Records</h2>
+              <span class="count-badge" id="settingsDbCount">0</span>
+            </div>
+            <button id="closeSettingsDbBtn" class="btn-cancel" style="padding: 6px 14px; font-size: 0.8rem;">
+              <i class="fa-solid fa-xmark"></i> Hide Table
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table id="settingsDbTable">
+              <thead>
+                <tr>
+                  <th>Driver ID</th>
+                  <th>Driver Name</th>
+                  <th>License No. &amp; Expiry</th>
+                  <th>Contact Info</th>
+                  <th>Registered Vehicles</th>
+                </tr>
+              </thead>
+              <tbody id="settingsDbBody">
+                <tr class="empty-row">
+                  <td colspan="5">Click "SHOW" to load database records...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="modal-backdrop" id="accidentDetailsModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-waveform"></i> Accident &amp; Driver Record</h3>
+        <button class="close-btn" id="closeAccidentDetailsModal">&times;</button>
+      </div>
+      <div class="modal-body" id="accidentDetailsContent"></div>
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button type="button" class="btn-cancel" id="closeAccidentDetailsBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-camera-retro"></i> Add Road Safety Report</h3>
+        <button class="close-btn" id="closeReportModal">&times;</button>
+      </div>
+
+      <form id="reportForm">
+        <div class="form-group">
+          <label>Incident / Road Photo</label>
+          <div class="report-photo-dropzone" id="reportPhotoDropzone">
+            <input type="file" id="reportPhotoFile" accept="image/*" style="display: none;" />
+            <div id="reportPhotoPrompt" class="photo-prompt">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Click to select incident image</span>
+            </div>
+            <div id="reportPhotoPreviewContainer" class="photo-preview-box" style="display: none;">
+              <img id="reportPhotoPreviewImg" src="" alt="Incident Preview" />
+              <button type="button" class="btn-remove-preview" id="btnRemovePreview">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location <span style="color: #ef4444;">* (Mandatory)</span></label>
+            <input type="text" id="repLocation" placeholder="Type location manually..." required />
+          </div>
+          <div class="form-group">
+            <label>Report Date</label>
+            <input type="date" id="repDate" required />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Risk Level</label>
+            <select id="repRiskLevel" required>
+              <option value="Low">Low Risk</option>
+              <option value="Medium" selected>Medium Risk</option>
+              <option value="High">High Risk</option>
+              <option value="Critical">Critical Risk</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Violation Count</label>
+            <input type="number" id="repViolations" min="0" value="0" />
+          </div>
+          <div class="form-group">
+            <label>Accident Count</label>
+            <input type="number" id="repAccidents" min="0" value="0" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description / Recommendation <span style="color: #ef4444;">*</span></label>
+          <textarea id="repDescription" rows="3" placeholder="Describe road conditions, observed hazards, or safety action needed..." required></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelReportBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Save Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="violationModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-triangle-exclamation"></i> Add New Violation</h3>
+        <div class="modal-header-actions">
+          <label class="autofetch-toggle-container">
+            <span class="toggle-text">Auto Fetch</span>
+            <input type="checkbox" id="autoFetchToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+          <button class="close-btn" id="closeViolationModal">&times;</button>
+        </div>
+      </div>
+
+      <form id="violationForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vehicle No.</label>
+            <input type="text" id="violId" placeholder="Your Plate No." />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="text" id="violDate" class="input-readonly" readonly />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>License No.</label>
+          <input type="text" id="violDriver" placeholder="Your License No." />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Violation Type</label>
+            <select id="violType" required>
+              <option value="" disabled selected>Select violation type</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fine Amount (₹)</label>
+            <input type="number" id="violFine" placeholder="e.g. 1500" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <input type="file" id="platePhotoInput" accept="image/*" capture="environment" style="display: none;" />
+          <button type="button" class="btn-camera" id="triggerCameraBtn" title="Scan Vehicle Plate">
+            <i class="fa-solid fa-camera"></i>
+          </button>
+          <button type="button" class="btn-cancel" id="cancelViolBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Save Violation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="accidentModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-car-burst"></i> Add New Accident</h3>
+        <div class="modal-header-actions">
+          <label class="autofetch-toggle-container" title="Automatically detect GPS / City Location">
+            <span class="toggle-text">Auto Location</span>
+            <input type="checkbox" id="autoLocationToggle" checked />
+            <span class="toggle-slider"></span>
+          </label>
+          <button class="close-btn" id="closeAccidentModal">&times;</button>
+        </div>
+      </div>
+      
+      <form id="accidentForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date (Auto)</label>
+            <input type="text" id="accDate" readonly class="input-readonly" />
+          </div>
+          <div class="form-group">
+            <label>Location <span style="color: #ef4444;">*</span></label>
+            <input type="text" id="accLocation" placeholder="Detecting or enter manually..." required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Vehicle No. <span style="color: #ef4444;">* (Mandatory)</span></label>
+            <input type="text" id="accVehNo" placeholder="e.g. WB-01-AB-1234" required />
+          </div>
+          <div class="form-group">
+            <label>License No. <small style="color: #64748b;">(Optional)</small></label>
+            <input type="text" id="accLicenseNo" placeholder="e.g. WB-01-20240012345" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Accident Type</label>
+            <select id="accType" required>
+              <option value="Collision">Collision</option>
+              <option value="Rear-End">Rear-End</option>
+              <option value="Head-On">Head-On</option>
+              <option value="Side Impact">Side Impact</option>
+              <option value="Rollover">Rollover</option>
+              <option value="Hit and Run">Hit and Run</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Severity</label>
+            <select id="accSeverity" required>
+              <option value="Minor">Minor</option>
+              <option value="Moderate" selected>Moderate</option>
+              <option value="Severe">Severe</option>
+              <option value="Fatal">Fatal</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Vehicles Involved</label>
+            <input type="number" id="accVehInvolved" min="1" value="1" required />
+          </div>
+          <div class="form-group">
+            <label>Injuries Count</label>
+            <input type="number" id="accInjuries" min="0" value="0" required />
+          </div>
+          <div class="form-group">
+            <label>Deaths Count</label>
+            <input type="number" id="accDeaths" min="0" value="0" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description / Incident Notes</label>
+          <input type="text" id="accDescription" placeholder="e.g. Wet road conditions, collision at crossroad" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelAccBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Save Accident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="driverDetailsModal">
+    <div class="modal-card modal-xlarge">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-id-card"></i> Fillup Driver &amp; Vehicle Details</h3>
+        <button class="close-btn" id="closeDriverModal">&times;</button>
+      </div>
+
+      <form id="driverDetailsForm">
+        <div class="form-section-title">
+          <i class="fa-solid fa-user"></i> Driver Details
+        </div>
+        
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Driver ID</label>
+            <input type="text" id="driverId" placeholder="e.g. DRV-101" required />
+          </div>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" id="driverName" placeholder="Driver full name" required />
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="date" id="driverDob" required />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label>Gender (M/F)</label>
+            <select id="driverGender" required>
+              <option value="" disabled selected>Select Gender</option>
+              <option value="Male">Male (M)</option>
+              <option value="Female">Female (F)</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="driverPhone" placeholder="e.g. 9876543210" required />
+          </div>
+          <div class="form-group">
+            <label>Address</label>
+            <input type="text" id="driverAddress" placeholder="Full residential address" required />
+          </div>
+        </div>
+
+        <div class="form-section-title">
+          <i class="fa-solid fa-address-card"></i> License Details
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>License No.</label>
+            <input type="text" id="driverLicenseNo" placeholder="e.g. WB-01-20240012345" required />
+          </div>
+          <div class="form-group">
+            <label>License Expiry</label>
+            <input type="date" id="driverLicenseExpiry" required />
+          </div>
+        </div>
+
+        <div class="form-section-header-row">
+          <div class="form-section-title mb-0">
+            <i class="fa-solid fa-car-side"></i> Vehicles Details
+          </div>
+          <button type="button" id="addNewVehicleBlockBtn" class="btn-add-vehicle-alt">
+            <i class="fa-solid fa-plus"></i> Add vehicle +
+          </button>
+        </div>
+
+        <div id="dynamicVehiclesWrapper">
+          <div class="vehicle-detail-block">
+            <div class="vehicle-block-header">
+              <span class="veh-count-tag">Vehicle #1</span>
+              <button type="button" class="btn-remove-veh-block" style="visibility: hidden;">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+            
+            <div class="form-row-3">
+              <div class="form-group">
+                <label>Vehicle No.</label>
+                <input type="text" class="det-veh-no" placeholder="e.g. WB-01-AB-1234" required />
+              </div>
+              <div class="form-group">
+                <label>Vehicle Type</label>
+                <select class="det-veh-type" required>
+                  <option value="" disabled selected>Select Type</option>
+                  <option value="Car / Sedan">Car / Sedan</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Two-Wheeler / Bike">Two-Wheeler / Bike</option>
+                  <option value="Commercial Truck">Commercial Truck</option>
+                  <option value="Bus">Bus</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Brand</label>
+                <input type="text" class="det-veh-brand" placeholder="e.g. Hyundai, Honda, Tata" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Model</label>
+                <input type="text" class="det-veh-model" placeholder="e.g. Creta SX / Swift" required />
+              </div>
+              <div class="form-group">
+                <label>Colour</label>
+                <input type="text" class="det-veh-colour" placeholder="e.g. Polar White, Metallic Grey" required />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelDriverModalBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Save All Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addVioTypeModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-plus"></i> Add Violation Type</h3>
+        <button class="close-btn" id="closeAddVioTypeModal">&times;</button>
+      </div>
+
+      <form id="addVioTypeForm">
+        <div class="form-group">
+          <label>Violation Name</label>
+          <input type="text" id="newVioName" placeholder="e.g. Reckless Driving" required />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="newVioDesc" placeholder="e.g. Endangering pedestrians and other vehicles" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fine Amount (₹)</label>
+            <input type="number" id="newVioFine" placeholder="e.g. 2500" required step="1" />
+          </div>
+          <div class="form-group">
+            <label>Penalty Points</label>
+            <input type="number" id="newVioPoints" placeholder="e.g. 2" min="0" value="0" />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelAddVioTypeBtn">Cancel</button>
+          <button type="submit" class="btn-submit">Save Type</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="driverInfoModal">
+    <div class="modal-card modal-large">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-id-card"></i> Driver &amp; Violation Profile</h3>
+        <button class="close-btn" id="closeDriverInfoModal">&times;</button>
+      </div>
+
+      <div id="driverInfoContent" style="padding: 10px 0;"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeDriverInfoBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="floating-actions">
+    <button type="button" class="action-btn violation-btn" id="openViolationModalBtn">
+      <i class="fa-solid fa-plus"></i> Add Violation
+    </button>
+    <button type="button" class="action-btn accident-btn" id="openAccidentModalBtn">
+      <i class="fa-solid fa-plus"></i> Add Accident
+    </button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
