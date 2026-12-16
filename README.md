@@ -45,3 +45,279 @@ SarathiGuard/
 - No server-side code (PHP, Python, etc.) runs inside the app.
 - Sign the output with a code signing certificate to avoid SmartScreen warnings.
 - Bump "version" in package.json for every release.
+
+# SarathiGuard
+
+![SarathiGuard](banner.png)
+
+**A Smart Traffic Violation Management System**
+
+SarathiGuard is a desktop-based traffic management application built with Electron, JavaScript, Python, FastAPI, MySQL and local AI integration.
+
+---
+
+## Features
+
+- Driver and vehicle information management
+- Driving license verification
+- Traffic violation management
+- Vehicle number plate recognition
+- MySQL database integration
+- Local AI-powered image processing using Ollama and Gemma
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Desktop application | Electron |
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, FastAPI |
+| Database | MySQL |
+| AI integration | Ollama, Gemma 3 4B |
+
+---
+
+# Installation Guide
+
+Follow these steps to configure and run SarathiGuard on Windows.
+
+## Prerequisites
+
+- Windows 10 or Windows 11
+- MySQL Server
+- MySQL Workbench
+- Python 3.10 or newer
+- Optional: Ollama for AI features
+
+---
+
+## Step 1: Configure the Python Backend
+
+1. Download or clone this repository.
+2. Open the project folder.
+3. Navigate to the `backend` folder.
+4. Locate `database.py`.
+5. Make sure `database.py` is saved inside the `backend` folder.
+6. Update your password and database name in `database.py`.
+
+The file structure should look like this:
+
+```text
+SarathiGuard/
+├── backend/
+│   └── database.py
+├── sql/
+├── build/
+└── ...
+```
+
+The Python backend handles database operations, driver records, license verification and AI requests.
+
+### Install Python dependencies
+
+Open PowerShell inside the backend folder and install:
+
+```bash
+pip install fastapi uvicorn mysql-connector-python requests python-multipart
+```
+
+**Database configuration:** Configure your MySQL host, username, password and database name in the backend configuration. Never publish database passwords or credentials in source code.
+
+---
+
+## Step 2: Configure MySQL Database
+
+1. Install and open MySQL Workbench.
+2. Connect to your local MySQL Server.
+3. Open the repository's `sql` folder.
+
+You will find two SQL files:
+
+- `schema.sql` – Creates the database and required tables.
+- `sample_data.sql` – Inserts sample records.
+
+### 2.1 Create database and tables
+
+1. Open `schema.sql` in MySQL Workbench.
+2. Execute the complete SQL script.
+3. The database `smart_traffic_violation` will be created automatically.
+
+The schema includes:
+
+- Drivers
+- License
+- Vehicles
+- Violation_Types
+- Violations
+- Fines
+- Payments
+- Accidents
+- Road_Safety_Reports
+
+### 2.2 Insert sample records
+
+1. Open `sample_data.sql`.
+2. Execute the complete SQL script.
+3. Sample driver, vehicle, license and violation-type records will be inserted.
+
+### 2.3 Verify database
+
+Execute:
+
+```sql
+USE smart_traffic_violation;
+
+SHOW TABLES;
+
+SELECT * FROM Drivers;
+SELECT * FROM Vehicles;
+SELECT * FROM License;
+SELECT * FROM Violation_Types;
+```
+
+Your database is now prepared.
+
+---
+
+## Step 3: Install SarathiGuard
+
+1. Open the GitHub repository.
+2. Navigate to the Releases section or Actions artifacts.
+3. Download the latest Windows installer.
+4. Run the downloaded `.exe`.
+5. Follow the installation instructions.
+6. Launch SarathiGuard.
+
+**GitHub Repository:**
+
+https://github.com/dracojunayed/Sarathi-Guard
+
+---
+
+## Step 4: Optional – Install Local AI (Ollama + Gemma)
+
+SarathiGuard uses a local AI model through Ollama for vehicle number plate recognition.
+
+This step is optional, but required for the AI-powered image recognition feature.
+
+### 4.1 Install Ollama
+
+1. Visit https://ollama.com/
+2. Download Ollama for Windows.
+3. Install and launch it.
+
+### 4.2 Download Gemma 3 4B
+
+Open PowerShell or Command Prompt.
+
+Run:
+
+```bash
+ollama pull gemma3:4b
+```
+
+Wait until the model download finishes.
+
+### 4.3 Verify the model
+
+Run:
+
+```bash
+ollama list
+```
+
+You should see:
+
+```text
+gemma3:4b
+```
+
+### 4.4 Test Ollama
+
+Run:
+
+```bash
+ollama run gemma3:4b
+```
+
+If the model responds to your prompt, the installation is successful.
+
+Exit the interactive session when finished.
+
+### 4.5 Verify Ollama API
+
+Ollama normally exposes its local API at:
+
+```text
+http://localhost:11434
+```
+
+You can test it by opening:
+
+```text
+http://localhost:11434/api/tags
+```
+
+Make sure the Gemma model is available.
+
+SarathiGuard's backend sends image recognition requests to Ollama using this local API.
+
+---
+
+## Troubleshooting
+
+| Problem | Possible solution |
+|---|---|
+| MySQL connection failed | Check MySQL Server and database credentials |
+| Database not found | Execute `schema.sql` |
+| Tables are empty | Execute `sample_data.sql` |
+| Ollama connection failed | Make sure Ollama is running |
+| Gemma model not found | Run `ollama pull gemma3:4b` |
+| AI recognition not working | Check the Ollama API and model availability |
+
+---
+
+## Project Structure
+
+```text
+SarathiGuard/
+│
+├── backend/
+│   └── database.py
+│
+├── sql/
+│   ├── schema.sql
+│   └── sample_data.sql
+│
+├── build/
+│   └── icon.ico
+│
+├── .github/
+│   └── workflows/
+│       └── build.yml
+│
+├── main.js
+├── preload.js
+├── index.html
+├── style.css
+├── script.js
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+---
+
+## Developer
+
+**Developed by:** Junayed  
+**Organization:** DracoJunayed  
+**Project:** SarathiGuard  
+**Version:** 1.0.0
+
+---
+
+## License
+
+See the repository for licensing information.
+
