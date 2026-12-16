@@ -3,10 +3,14 @@ name: Build SarathiGuard EXE
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+    tags:
+      - 'v*'
 
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -28,10 +32,15 @@ jobs:
       - name: Build Windows applications
         run: npm run build
 
-      - name: Upload EXE files
+      - name: Upload EXE artifacts
         uses: actions/upload-artifact@v4
         with:
           name: SarathiGuard-Windows
-          path: |
-            dist/*.exe
-          if-no-files-found: error
+          path: dist/*.exe
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          generate_release_notes: true
