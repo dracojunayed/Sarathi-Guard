@@ -23,8 +23,8 @@ app.add_middleware(
 DB_CONFIG = {
     "host": "localhost",
     "user": "root",
-    "password": "Junayed@0458",
-    "database": "smart_traffic_violation"
+    "password": "Your_Password",
+    "database": "db_name"
 }
 
 def get_connection():
